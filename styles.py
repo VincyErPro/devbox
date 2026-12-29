@@ -107,3 +107,19 @@ def stile_card():
         f"  background: {BG_CARD}; border: 1px solid {BORDER}; border-radius: 12px;"
         "}"
     )
+
+
+def stile_pulsante_copia():
+    """Piccolo pulsante 'Copia' da affiancare agli output."""
+    return (
+        "QPushButton {"
+        "  background: transparent; border: 1px solid #334155; border-radius: 6px;"
+        f"  color: #94a3b8; padding: 4px 10px; font-size: 11px; font-weight: 600;"
+        "}"
+        "QPushButton:hover {"
+        "  background: #1e293b; border-color: #475569; color: #f8fafc;"
+        "}"
+        "QPushButton:pressed {"
+        "  background: #0f172a;"
+        "}"
+    )

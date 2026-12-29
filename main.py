@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
@@ -25,13 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from styles import (
-    BG_PRIMARY,
-    ACCENT,
-    BORDER,
-    ombra_card,
-    stile_card,
-)
+from styles import BG_PRIMARY, ombra_card, stile_card
 from tools.base import BaseTool
 from tools.color_tool import ColorTool
 from tools.hash_tool import HashTool

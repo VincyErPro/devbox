@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import re
 
-from PySide6.QtWidgets import QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
+from PySide6.QtGui import QGuiApplication
 
 from styles import (
     stile_input,
     stile_output,
+    stile_pulsante_copia,
     stile_pulsante_primario,
     stile_etichetta,
 )
@@ -57,10 +59,26 @@ class RegexTool(BaseTool):
         self.risultato.setReadOnly(True)
         self.risultato.setPlaceholderText("Le corrispondenze appariranno qui…")
         self.risultato.setStyleSheet(stile_output())
-        layout.addWidget(self.risultato, 1)
+
+        output_row = QHBoxLayout()
+        output_row.setSpacing(8)
+        output_row.addWidget(self.risultato, 1)
+
+        btn_copia = QPushButton("Copia")
+        btn_copia.setStyleSheet(stile_pulsante_copia())
+        btn_copia.setFixedWidth(64)
+        btn_copia.clicked.connect(self._copia_output)
+        output_row.addWidget(btn_copia)
+
+        layout.addLayout(output_row)
 
         for widget in (self.pattern, self.testo):
             widget.textChanged.connect(self.esegui)
+
+    def _copia_output(self):
+        testo = self.risultato.toPlainText()
+        if testo:
+            QGuiApplication.clipboard().setText(testo)
 
     def esegui(self):
         pattern = self.pattern.toPlainText()

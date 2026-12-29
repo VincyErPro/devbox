@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import colorsys
 
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QGuiApplication
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QVBoxLayout
 
 from styles import (
     stile_input,
     stile_output,
+    stile_pulsante_copia,
     stile_etichetta,
 )
 from tools.base import BaseTool
@@ -48,29 +49,38 @@ class ColorTool(BaseTool):
 
         layout.addLayout(riga_input)
 
-        self.hex_out = self._campo_output("HEX")
-        self.rgb_out = self._campo_output("RGB")
-        self.hsl_out = self._campo_output("HSL")
+        self.hex_out = self._campo_output_con_copia("HEX")
+        self.rgb_out = self._campo_output_con_copia("RGB")
+        self.hsl_out = self._campo_output_con_copia("HSL")
 
-        layout.addWidget(self.hex_out[0])
-        layout.addWidget(self.hex_out[1])
-        layout.addWidget(self.rgb_out[0])
-        layout.addWidget(self.rgb_out[1])
-        layout.addWidget(self.hsl_out[0])
-        layout.addWidget(self.hsl_out[1])
+        for lbl, _, row in (self.hex_out, self.rgb_out, self.hsl_out):
+            layout.addWidget(lbl)
+            layout.addLayout(row)
 
         layout.addStretch()
 
         self.esegui()
 
-    def _campo_output(self, etichetta_testo):
+    def _campo_output_con_copia(self, etichetta_testo):
         lbl = QLabel(etichetta_testo)
         lbl.setStyleSheet(stile_etichetta(testo_secondario=True))
+
         campo = QPlainTextEdit()
         campo.setReadOnly(True)
         campo.setFixedHeight(40)
         campo.setStyleSheet(stile_output())
-        return lbl, campo
+
+        btn_copia = QPushButton("Copia")
+        btn_copia.setStyleSheet(stile_pulsante_copia())
+        btn_copia.setFixedWidth(64)
+        btn_copia.clicked.connect(lambda: self._copia_campo(campo))
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        row.addWidget(campo, 1)
+        row.addWidget(btn_copia)
+
+        return lbl, campo, row
 
     def esegui(self):
         testo = self.input.toPlainText().strip()
@@ -97,6 +107,12 @@ class ColorTool(BaseTool):
         self.anteprima.setStyleSheet(
             f"background: {esadecimale}; border: 1px solid #334155; border-radius: 12px;"
         )
+
+    @staticmethod
+    def _copia_campo(campo):
+        testo = campo.toPlainText()
+        if testo:
+            QGuiApplication.clipboard().setText(testo)
 
     @staticmethod
     def _parsing(testo: str) -> QColor | None:

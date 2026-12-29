@@ -12,10 +12,12 @@ from PySide6.QtWidgets import (
     QPushButton,
     QVBoxLayout,
 )
+from PySide6.QtGui import QGuiApplication
 
 from styles import (
     stile_input,
     stile_output,
+    stile_pulsante_copia,
     stile_pulsante_primario,
     stile_etichetta,
 )
@@ -72,7 +74,18 @@ class UrlTool(BaseTool):
         self.output.setReadOnly(True)
         self.output.setPlaceholderText("Il risultato apparirà qui…")
         self.output.setStyleSheet(stile_output())
-        layout.addWidget(self.output, 1)
+
+        output_row = QHBoxLayout()
+        output_row.setSpacing(8)
+        output_row.addWidget(self.output, 1)
+
+        btn_copia = QPushButton("Copia")
+        btn_copia.setStyleSheet(stile_pulsante_copia())
+        btn_copia.setFixedWidth(64)
+        btn_copia.clicked.connect(self._copia_output)
+        output_row.addWidget(btn_copia)
+
+        layout.addLayout(output_row)
 
     def esegui(self, modalita):
         testo = self.input.toPlainText()
@@ -93,3 +106,8 @@ class UrlTool(BaseTool):
         except Exception as e:  # noqa: BLE001
             risultato = f"Errore: {e}"
         self.output.setPlainText(risultato)
+
+    def _copia_output(self):
+        testo = self.output.toPlainText()
+        if testo:
+            QGuiApplication.clipboard().setText(testo)

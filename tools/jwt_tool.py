@@ -5,11 +5,13 @@ from __future__ import annotations
 import base64
 import json
 
-from PySide6.QtWidgets import QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
+from PySide6.QtGui import QGuiApplication
 
 from styles import (
     stile_input,
     stile_output,
+    stile_pulsante_copia,
     stile_pulsante_primario,
     stile_etichetta,
 )
@@ -53,7 +55,18 @@ class JwtTool(BaseTool):
         self.header.setReadOnly(True)
         self.header.setPlaceholderText("Header del token…")
         self.header.setStyleSheet(stile_output())
-        layout.addWidget(self.header, 1)
+
+        header_row = QHBoxLayout()
+        header_row.setSpacing(8)
+        header_row.addWidget(self.header, 1)
+
+        btn_copia_h = QPushButton("Copia")
+        btn_copia_h.setStyleSheet(stile_pulsante_copia())
+        btn_copia_h.setFixedWidth(64)
+        btn_copia_h.clicked.connect(lambda: self._copia_testo(self.header))
+        header_row.addWidget(btn_copia_h)
+
+        layout.addLayout(header_row)
 
         p_lbl = QLabel("Payload")
         p_lbl.setStyleSheet(stile_etichetta())
@@ -63,7 +76,18 @@ class JwtTool(BaseTool):
         self.payload.setReadOnly(True)
         self.payload.setPlaceholderText("Payload del token…")
         self.payload.setStyleSheet(stile_output())
-        layout.addWidget(self.payload, 1)
+
+        payload_row = QHBoxLayout()
+        payload_row.setSpacing(8)
+        payload_row.addWidget(self.payload, 1)
+
+        btn_copia_p = QPushButton("Copia")
+        btn_copia_p.setStyleSheet(stile_pulsante_copia())
+        btn_copia_p.setFixedWidth(64)
+        btn_copia_p.clicked.connect(lambda: self._copia_testo(self.payload))
+        payload_row.addWidget(btn_copia_p)
+
+        layout.addLayout(payload_row)
 
     def esegui(self):
         token = self.input.toPlainText().strip()
@@ -84,3 +108,9 @@ class JwtTool(BaseTool):
         except Exception as e:  # noqa: BLE001
             self.header.setPlainText(f"Errore di decodifica:\n{e}")
             self.payload.setPlainText("")
+
+    @staticmethod
+    def _copia_testo(widget):
+        testo = widget.toPlainText()
+        if testo:
+            QGuiApplication.clipboard().setText(testo)
