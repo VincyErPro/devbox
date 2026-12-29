@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "devbox"
-version = "1.0.0"
-description = "Developer Toolbox — utility desktop per chi scrive codice"
+version = "2.0.0"
+description = "Developer Toolbox v2 — utility desktop moderna per chi scrive codice"
 requires-python = ">=3.11"
 dependencies = [
     "PySide6",

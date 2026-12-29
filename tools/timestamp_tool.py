@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from PySide6.QtCore import QDate, Qt
+from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
     QDateEdit,
     QHBoxLayout,
@@ -12,52 +12,76 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
-    QWidget,
 )
 
+from styles import (
+    stile_input,
+    stile_output,
+    stile_pulsante_primario,
+    stile_etichetta,
+)
 from tools.base import BaseTool
 
 
 class TimestampTool(BaseTool):
     def __init__(self):
         super().__init__("Timestamp", "Converti data ↔ timestamp Unix")
+        self._build()
+
+    def _build(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+
+        data_lbl = QLabel("Data")
+        data_lbl.setStyleSheet(stile_etichetta())
+        layout.addWidget(data_lbl)
 
         self.data = QDateEdit()
         self.data.setCalendarPopup(True)
         self.data.setDate(QDate.currentDate())
-        self.data.setStyleSheet(self.stile_data())
+        self.data.setStyleSheet(
+            "QDateEdit {"
+            "  background: #0f172a; border: 1px solid #334155; border-radius: 8px;"
+            f"  color: #f8fafc; padding: 8px 12px; font-size: 13px;"
+            "}"
+        )
+        layout.addWidget(self.data)
+
+        ts_lbl = QLabel("Oppure incolla un timestamp Unix (secondi)")
+        ts_lbl.setStyleSheet(stile_etichetta(testo_secondario=True))
+        layout.addWidget(ts_lbl)
 
         self.input = QPlainTextEdit()
-        self.input.setPlaceholderText("O incolla un timestamp Unix (secondi)...")
-        self.input.setStyleSheet(self.stile_input())
+        self.input.setPlaceholderText("Es. 1704067200")
+        self.input.setFixedHeight(52)
+        self.input.setStyleSheet(stile_input())
+        layout.addWidget(self.input)
+
+        barra = QHBoxLayout()
+        barra.setSpacing(10)
 
         self.btn_data = QPushButton("Data → Timestamp")
         self.btn_ts = QPushButton("Timestamp → Data")
         for b in (self.btn_data, self.btn_ts):
-            b.setStyleSheet(self.stile_pulsante())
+            b.setStyleSheet(stile_pulsante_primario())
         self.btn_data.clicked.connect(self.data_a_timestamp)
         self.btn_ts.clicked.connect(self.timestamp_a_data)
 
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.output.setPlaceholderText("Risultato...")
-        self.output.setStyleSheet(self.stile_output())
-
-        layout = QVBoxLayout()
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(10)
-        layout.addWidget(QLabel("Data"))
-        layout.addWidget(self.data)
-        layout.addWidget(QLabel("Oppure timestamp Unix"))
-        layout.addWidget(self.input, 1)
-        barra = QHBoxLayout()
         barra.addWidget(self.btn_data)
         barra.addWidget(self.btn_ts)
         barra.addStretch()
         layout.addLayout(barra)
-        layout.addWidget(QLabel("Risultato"))
+
+        out_lbl = QLabel("Risultato")
+        out_lbl.setStyleSheet(stile_etichetta())
+        layout.addWidget(out_lbl)
+
+        self.output = QPlainTextEdit()
+        self.output.setReadOnly(True)
+        self.output.setPlaceholderText("Il risultato apparirà qui…")
+        self.output.setStyleSheet(stile_output())
         layout.addWidget(self.output, 1)
-        self.setLayout(layout)
 
     def data_a_timestamp(self):
         q = self.data.date()
@@ -75,32 +99,3 @@ class TimestampTool(BaseTool):
             self.output.setPlainText(dt.strftime("%Y-%m-%d %H:%M:%S UTC"))
         except ValueError:
             self.output.setPlainText("Timestamp non valido (usa numeri interi).")
-
-    @staticmethod
-    def stile_data():
-        return (
-            "QDateEdit { background: #16181d; border: 1px solid #2a303a; border-radius: 6px; "
-            "color: #e8e8e8; padding: 6px 10px; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_input():
-        return (
-            "QPlainTextEdit { background: #16181d; border: 1px solid #2a303a; border-radius: 8px; "
-            "color: #e8e8e8; padding: 10px; font-family: 'Consolas', monospace; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_output():
-        return (
-            "QPlainTextEdit { background: #0d0f13; border: 1px solid #2a303a; border-radius: 8px; "
-            "color: #4ade80; padding: 10px; font-family: 'Consolas', monospace; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_pulsante():
-        return (
-            "QPushButton { background: #2d6cdf; border: none; border-radius: 6px; color: white; "
-            "padding: 8px 16px; font-size: 13px; }"
-            "QPushButton:pressed { background: #4a86e8; }"
-        )

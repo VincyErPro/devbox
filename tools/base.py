@@ -1,4 +1,4 @@
-"""Classe base per tutti gli strumenti della Developer Toolbox."""
+"""Classe base per tutti gli strumenti della Developer Toolbox v2."""
 
 from __future__ import annotations
 

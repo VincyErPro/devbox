@@ -1,10 +1,9 @@
-"""Hash: genera hash da una stringa."""
+"""Hash: genera hash crittografici da una stringa."""
 
 from __future__ import annotations
 
 import hashlib
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -12,9 +11,15 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
-    QWidget,
 )
 
+from styles import (
+    stile_input,
+    stile_output,
+    stile_pulsante_primario,
+    stile_etichetta,
+    stile_pulsante_secondario,
+)
 from tools.base import BaseTool
 
 
@@ -31,45 +36,61 @@ class HashTool(BaseTool):
 
     def __init__(self):
         super().__init__("Hash", "Genera hash crittografici")
+        self._build()
+
+    def _build(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+
+        titolo = QLabel("Testo")
+        titolo.setStyleSheet(stile_etichetta())
+        layout.addWidget(titolo)
 
         self.input = QPlainTextEdit()
-        self.input.setPlaceholderText("Testo da hashare...")
-        self.input.setStyleSheet(self.stile_input())
+        self.input.setPlaceholderText("Inserisci il testo da hashare…")
+        self.input.setStyleSheet(stile_input())
+        layout.addWidget(self.input, 1)
+
+        riga = QHBoxLayout()
+        riga.setSpacing(10)
+        lbl = QLabel("Algoritmo")
+        lbl.setStyleSheet(stile_etichetta(testo_secondario=True))
+        riga.addWidget(lbl)
 
         self.selettore = QComboBox()
         for nome, _ in self.ALGORITMI:
             self.selettore.addItem(nome)
-        self.selettore.setStyleSheet(self.stile_combo())
+        self.selettore.setStyleSheet(
+            "QComboBox {"
+            "  background: #0f172a; border: 1px solid #334155; border-radius: 8px;"
+            f"  color: #f8fafc; padding: 8px 12px; min-width: 140px;"
+            "}"
+        )
+        riga.addWidget(self.selettore)
+        riga.addStretch()
+        layout.addLayout(riga)
+
+        self.btn = QPushButton("Genera hash")
+        self.btn.setStyleSheet(stile_pulsante_primario())
+        self.btn.clicked.connect(self.esegui)
+        layout.addWidget(self.btn)
+
+        out_lbl = QLabel("Risultato")
+        out_lbl.setStyleSheet(stile_etichetta())
+        layout.addWidget(out_lbl)
 
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
-        self.output.setPlaceholderText("L'hash apparirà qui...")
-        self.output.setStyleSheet(self.stile_output())
-
-        self.btn = QPushButton("Genera hash")
-        self.btn.setStyleSheet(self.stile_pulsante())
-        self.btn.clicked.connect(self.esegui)
+        self.output.setPlaceholderText("L'hash apparirà qui…")
+        self.output.setStyleSheet(stile_output())
+        layout.addWidget(self.output, 1)
 
         for widget in (self.input, self.selettore):
             if isinstance(widget, QPlainTextEdit):
                 widget.textChanged.connect(self.esegui)
             else:
                 widget.currentIndexChanged.connect(self.esegui)
-
-        layout = QVBoxLayout()
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(10)
-        layout.addWidget(QLabel("Testo"))
-        layout.addWidget(self.input, 1)
-        riga = QHBoxLayout()
-        riga.addWidget(QLabel("Algoritmo"))
-        riga.addWidget(self.selettore)
-        riga.addStretch()
-        layout.addLayout(riga)
-        layout.addWidget(self.btn)
-        layout.addWidget(QLabel("Risultato"))
-        layout.addWidget(self.output, 1)
-        self.setLayout(layout)
 
     def esegui(self):
         testo = self.input.toPlainText()
@@ -81,32 +102,3 @@ class HashTool(BaseTool):
         h = hashlib.new(nome_modulo)
         h.update(testo.encode("utf-8"))
         self.output.setPlainText(h.hexdigest())
-
-    @staticmethod
-    def stile_input():
-        return (
-            "QPlainTextEdit { background: #16181d; border: 1px solid #2a303a; "
-            "border-radius: 8px; color: #e8e8e8; padding: 10px; font-family: 'Consolas', monospace; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_output():
-        return (
-            "QPlainTextEdit { background: #0d0f13; border: 1px solid #2a303a; "
-            "border-radius: 8px; color: #4ade80; padding: 10px; font-family: 'Consolas', monospace; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_combo():
-        return (
-            "QComboBox { background: #16181d; border: 1px solid #2a303a; border-radius: 6px; "
-            "color: #e8e8e8; padding: 6px 10px; min-width: 120px; }"
-        )
-
-    @staticmethod
-    def stile_pulsante():
-        return (
-            "QPushButton { background: #2d6cdf; border: none; border-radius: 6px; color: white; "
-            "padding: 8px 16px; font-size: 13px; }"
-            "QPushButton:pressed { background: #4a86e8; }"
-        )

@@ -1,46 +1,57 @@
-"""JSON: valida e formatta."""
+"""JSON: valida e formatta con stile moderno."""
 
 from __future__ import annotations
 
 import json
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
-    QHBoxLayout,
-    QLabel,
-    QPlainTextEdit,
-    QPushButton,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
 
+from styles import (
+    stile_input,
+    stile_output,
+    stile_pulsante_primario,
+    stile_etichetta,
+)
 from tools.base import BaseTool
 
 
 class JsonTool(BaseTool):
     def __init__(self):
         super().__init__("JSON", "Valida e formatta JSON")
+        self._build()
+
+    def _build(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+
+        titolo = QLabel("Input JSON")
+        titolo.setStyleSheet(stile_etichetta())
+        layout.addWidget(titolo)
+
+        sottotitolo = QLabel("Incolla il JSON da validare e formattare.")
+        sottotitolo.setStyleSheet(stile_etichetta(testo_secondario=True))
+        layout.addWidget(sottotitolo)
 
         self.input = QPlainTextEdit()
-        self.input.setPlaceholderText("Incolla qui il JSON da validare e formattare...")
-        self.input.setStyleSheet(self.stile_input())
+        self.input.setPlaceholderText('{\n  "nome": "valore"\n}')
+        self.input.setStyleSheet(stile_input())
+        layout.addWidget(self.input, 1)
+
+        self.btn = QPushButton("Formatta / Valida")
+        self.btn.setStyleSheet(stile_pulsante_primario())
+        self.btn.clicked.connect(self.esegui)
+        layout.addWidget(self.btn)
+
+        out_titolo = QLabel("Output")
+        out_titolo.setStyleSheet(stile_etichetta())
+        layout.addWidget(out_titolo)
 
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
-        self.output.setPlaceholderText("Il JSON formattato apparirà qui...")
-        self.output.setStyleSheet(self.stile_output())
-
-        self.btn = QPushButton("Formatta / Valida")
-        self.btn.setStyleSheet(self.stile_pulsante())
-        self.btn.clicked.connect(self.esegui)
-
-        layout = QVBoxLayout()
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(12)
-        layout.addWidget(self.input, 1)
-        layout.addWidget(self.btn)
+        self.output.setPlaceholderText("Il JSON formattato apparirà qui…")
+        self.output.setStyleSheet(stile_output())
         layout.addWidget(self.output, 1)
-        self.setLayout(layout)
 
     def esegui(self):
         testo = self.input.toPlainText().strip()
@@ -53,25 +64,3 @@ class JsonTool(BaseTool):
             self.output.setPlainText(formattato)
         except json.JSONDecodeError as e:
             self.output.setPlainText(f"Errore di validazione JSON:\n{e}")
-
-    @staticmethod
-    def stile_input():
-        return (
-            "QPlainTextEdit { background: #16181d; border: 1px solid #2a303a; "
-            "border-radius: 8px; color: #e8e8e8; padding: 10px; font-family: 'Consolas', monospace; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_output():
-        return (
-            "QPlainTextEdit { background: #0d0f13; border: 1px solid #2a303a; "
-            "border-radius: 8px; color: #4ade80; padding: 10px; font-family: 'Consolas', monospace; font-size: 13px; }"
-        )
-
-    @staticmethod
-    def stile_pulsante():
-        return (
-            "QPushButton { background: #2d6cdf; border: none; border-radius: 6px; color: white; "
-            "padding: 8px 16px; font-size: 13px; }"
-            "QPushButton:pressed { background: #4a86e8; }"
-        )

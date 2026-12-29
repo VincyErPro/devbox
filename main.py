@@ -1,6 +1,6 @@
-"""Developer Toolbox — finestra principale.
+"""Developer Toolbox v2 — finestra principale.
 
-Utility desktop per chi scrive codice: JSON validator, regex tester,
+Utility desktop moderna per chi scrive codice: JSON validator, regex tester,
 Base64, hash, timestamp, UUID, JWT decoder, convertitore colori e altro.
 
 Si avvia con: python main.py
@@ -11,7 +11,7 @@ from __future__ import annotations
 import sys
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QFont, QIcon, QPixmap
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -25,6 +25,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from styles import (
+    BG_PRIMARY,
+    ACCENT,
+    BORDER,
+    ombra_card,
+    stile_card,
+)
+from tools.base import BaseTool
 from tools.color_tool import ColorTool
 from tools.hash_tool import HashTool
 from tools.jwt_tool import JwtTool
@@ -33,47 +41,101 @@ from tools.regex_tool import RegexTool
 from tools.timestamp_tool import TimestampTool
 from tools.url_tool import UrlTool
 from tools.uuid_tool import UuidTool
-from tools.base import BaseTool
 
-
-STILE = """
-QMainWindow { background: #0f1115; }
-QFrame#sidebar { background: #16181d; border-right: 1px solid #22262e; }
-QListWidget { background: transparent; border: none; outline: none; }
-QListWidget::item {
+STILE_GLOBALE = f"""
+QMainWindow {{ background: {BG_PRIMARY}; }}
+QFrame#sidebar {{ background: #0f172a; border-right: 1px solid #1e293b; }}
+QListWidget {{ background: transparent; border: none; outline: none; }}
+QListWidget::item {{
     background: transparent;
-    color: #b9c0cc;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-}
-QListWidget::item:selected {
-    background: #2d6cdf;
-    color: #ffffff;
-}
-QListWidget::item:hover:!selected {
-    background: #1e222a;
-    color: #e8e8e8;
-}
-QLabel#titolo { color: #e8e8e8; font-size: 20px; font-weight: 700; }
-QLabel#sottotitolo { color: #8a93a0; font-size: 13px; margin-bottom: 16px; }
-QWidget#pagina { background: #0f1115; }
+    color: #94a3b8;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    min-height: 44px;
+}}
+QListWidget::item:selected {{
+    background: #1e293b;
+    color: #3b82f6;
+    border-left: 4px solid #3b82f6;
+}}
+QListWidget::item:hover:!selected {{
+    background: #161e2e;
+    color: #cbd5e1;
+}}
+QLabel#titoloApp {{
+    color: #f8fafc;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}}
+QLabel#sottotitoloPagina {{ color: #94a3b8; font-size: 13px; }}
+QLabel#titoloPagina {{
+    color: #f8fafc;
+    font-size: 24px;
+    font-weight: 800;
+}}
+QWidget#pagina {{ background: {BG_PRIMARY}; }}
 """
 
+# (titolo, descrizione, emoji, classe)
+TOOLS = [
+    ("JSON", "Valida e formatta JSON", "📋", JsonTool),
+    ("Regex", "Testa espressioni regolari", "🔍", RegexTool),
+    ("URL / Base64", "Encode/decode URL e Base64", "🔗", UrlTool),
+    ("Hash", "Genera hash crittografici", "🔐", HashTool),
+    ("UUID", "Genera identificativi UUID", "🆔", UuidTool),
+    ("Timestamp", "Converti data ↔ Unix", "⏱️", TimestampTool),
+    ("JWT", "Decodifica token JWT", "🎫", JwtTool),
+    ("Colore", "HEX ↔ RGB ↔ HSL", "🎨", ColorTool),
+]
 
-class ToolItem:
-    def __init__(self, titolo: str, descrizione: str, widget: QWidget):
-        self.titolo = titolo
-        self.descrizione = descrizione
-        self.widget = widget
+
+class PaginaTool(QFrame):
+    """Wrapper che aggiunge header con titolo e descrizione a ogni tool."""
+
+    def __init__(self, tool: BaseTool):
+        super().__init__()
+        self.setObjectName("pagina")
+        self.setStyleSheet(stile_card())
+        self.setGraphicsEffect(ombra_card())
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(28, 24, 28, 24)
+        layout.setSpacing(16)
+
+        self.titolo = QLabel()
+        self.titolo.setObjectName("titoloPagina")
+        self.titolo.setStyleSheet(
+            "color: #f8fafc; font-size: 24px; font-weight: 800;"
+        )
+        layout.addWidget(self.titolo)
+
+        self.sottotitolo = QLabel()
+        self.sottotitolo.setObjectName("sottotitoloPagina")
+        self.sottotitolo.setStyleSheet(
+            "color: #94a3b8; font-size: 13px; margin-bottom: 4px;"
+        )
+        layout.addWidget(self.sottotitolo)
+
+        separatore = QFrame()
+        separatore.setFrameShape(QFrame.HLine)
+        separatore.setStyleSheet("background: #1e293b; border: none; max-height: 1px;")
+        layout.addWidget(separatore)
+
+        layout.addWidget(tool, 1)
+
+    def imposta_testo(self, titolo: str, descrizione: str):
+        self.titolo.setText(titolo)
+        self.sottotitolo.setText(descrizione)
 
 
 class Finestra(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Developer Toolbox")
-        self.resize(1000, 700)
-        self.setMinimumSize(800, 600)
+        self.resize(1100, 750)
+        self.setMinimumSize(900, 650)
 
         centrale = QWidget()
         self.setCentralWidget(centrale)
@@ -84,16 +146,18 @@ class Finestra(QMainWindow):
         # Sidebar
         self.sidebar = QFrame()
         self.sidebar.setObjectName("sidebar")
-        self.sidebar.setFixedWidth(220)
+        self.sidebar.setFixedWidth(230)
         layout_sidebar = QVBoxLayout(self.sidebar)
-        layout_sidebar.setContentsMargins(12, 16, 12, 16)
-        layout_sidebar.setSpacing(4)
+        layout_sidebar.setContentsMargins(16, 20, 16, 20)
+        layout_sidebar.setSpacing(6)
 
-        logo = QLabel("DEVBOX")
-        logo.setStyleSheet(
-            "color: #2d6cdf; font-size: 18px; font-weight: 800; letter-spacing: 2px; margin-bottom: 24px;"
+        brand = QLabel("DEVBOX")
+        brand.setObjectName("titoloApp")
+        brand.setStyleSheet(
+            "color: #3b82f6; font-size: 18px; font-weight: 800; "
+            "letter-spacing: 1px; margin-bottom: 26px;"
         )
-        layout_sidebar.addWidget(logo)
+        layout_sidebar.addWidget(brand)
 
         self.lista = QListWidget()
         self.lista.setCurrentRow(0)
@@ -103,33 +167,25 @@ class Finestra(QMainWindow):
         self.stack = QStackedWidget()
         self.stack.setObjectName("pagina")
 
-        self._aggiungi_tool("JSON", "Valida e formatta JSON", JsonTool())
-        self._aggiungi_tool("Regex", "Testa espressioni regolari", RegexTool())
-        self._aggiungi_tool("Base64", "Encodifica e decodifica Base64", UrlTool())
-        self._aggiungi_tool("Hash", "Genera hash (MD5, SHA…)", HashTool())
-        self._aggiungi_tool("URL", "Encode/decode URL", UrlTool())
-        self._aggiungi_tool("UUID", "Genera identificativi UUID", UuidTool())
-        self._aggiungi_tool("Timestamp", "Converti data ↔ Unix", TimestampTool())
-        self._aggiungi_tool("JWT", "Decodifica token JWT", JwtTool())
-        self._aggiungi_tool("Colore", "HEX ↔ RGB ↔ HSL", ColorTool())
+        for titolo, descrizione, emoji, classe in TOOLS:
+            tool = classe()
+            pagina = PaginaTool(tool)
+            pagina.imposta_testo(f"{emoji} {titolo}", descrizione)
+            self.lista.addItem(titolo)
+            self.stack.addWidget(pagina)
 
         self.lista.currentRowChanged.connect(self.stack.setCurrentIndex)
 
         layout_principale.addWidget(self.sidebar)
         layout_principale.addWidget(self.stack, 1)
 
-        self.setStyleSheet(STILE)
-
-    def _aggiungi_tool(self, titolo: str, descrizione: str, widget: QWidget):
-        item = QListWidgetItem(titolo)
-        item.setData(Qt.UserRole, descrizione)
-        self.lista.addItem(item)
-        self.stack.addWidget(widget)
+        self.setStyleSheet(STILE_GLOBALE)
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    app.setStyleSheet(STILE)
+    font = QFont("Segoe UI", 10)
+    app.setFont(font)
     finestra = Finestra()
     finestra.show()
     sys.exit(app.exec())
