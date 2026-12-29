@@ -18,7 +18,7 @@ Un'unica applicazione con gli strumenti che usi ogni giorno mentre sviluppi: val
 | 🔐 **Hash** | MD5, SHA-1, SHA-256, SHA-512, SHA3-256, BLAKE2 |
 | 🆔 **UUID** | Genera identificativi UUID |
 | ⏱️ **Timestamp** | Converte data ↔ timestamp Unix |
-| 🎫 **JWT** | Decodifica header e payload di token JWT |
+| 🎫 **JWT** | Decodifica header e payload di token JWT *(solo decodifica, non verifica la firma)* |
 | 🎨 **Colore** | Converte HEX ↔ RGB ↔ HSL con anteprima visiva |
 
 Ogni output ha un pulsante **Copia** per incollare subito il risultato nel tuo editor.

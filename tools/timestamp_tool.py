@@ -112,6 +112,10 @@ class TimestampTool(BaseTool):
             self.output.setPlainText(dt.strftime("%Y-%m-%d %H:%M:%S UTC"))
         except ValueError:
             self.output.setPlainText("Timestamp non valido (usa numeri interi).")
+        except OverflowError:
+            self.output.setPlainText("Timestamp fuori range: valore troppo grande.")
+        except OSError:
+            self.output.setPlainText("Timestamp fuori range supportato dalla piattaforma.")
 
     def _copia_output(self):
         testo = self.output.toPlainText()
